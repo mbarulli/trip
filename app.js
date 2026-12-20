@@ -34,7 +34,7 @@ function mapFig(id,big){var m=D.maps[id];return '<'+(big?"div":"button")+' class
 function legend(id){return '<ul class="legend">'+D.maps[id].pins.map(function(p,i){var x=D.places[p[0]];return '<li><button data-show="'+p[0]+'"><i'+(x.cat==="hotel"?' style="background:#b3132b"':"")+">"+(i+1)+"</i><span>"+esc(x.en)+(x.approx?" <em>(approximate)</em>":"")+' <em lang="zh">'+x.zh+"</em></span></button></li>"}).join("")+"</ul>"}
 function strip(){return '<div class="strip" role="group" aria-label="Days">'+D.days.map(function(d,i){return '<button class="c-'+d.city+'" data-day="'+i+'" aria-current="'+(i===day)+'"><small>'+d.wd+"</small>"+d.d+"</button>"}).join("")+"</div>"}
 function dayView(i,live){var d=D.days[i],cur=live?curItem(d):null,h=d.hotel&&D.places[d.hotel];
-  return '<div class="c-'+d.city+'"><header class="plate"><div class="row"><div class="zh" lang="zh">'+d.zh+'</div><div class="dt">'+d.wd+" "+d.d+" "+d.mon+"</div></div><h1>"+d.title+"</h1><p>"+d.intro+"</p></header>"+items(d.items,cur)
+  return '<div class="c-'+d.city+'"><header class="plate"><div class="row"><div class="zh" lang="zh">'+d.zh+'</div><div class="dt">'+d.wd+" "+d.d+" "+d.mon+'</div></div><p class="gl">'+d.gl+"</p><h1>"+d.title+"</h1><p>"+d.intro+"</p></header>"+items(d.items,cur)
   +(d.notes?'<div class="card">'+d.notes.map(function(n){return"<p>"+n+"</p>"}).join("").replace("<p>",'<p style="margin:0">')+"</div>":"")
   +(d.alt?"<h2>"+d.alt.title+"</h2>"+items(d.alt.items)+mapFig(d.alt.map)+legend(d.alt.map):"")
   +(d.maps?"<h2>Map</h2>"+d.maps.map(function(m){return mapFig(m)+legend(m)}).join('<div style="height:16px"></div>'):"")
@@ -43,7 +43,7 @@ function dayView(i,live){var d=D.days[i],cur=live?curItem(d):null,h=d.hotel&&D.p
 var V={
  today:function(){var n=nowDay();
   if(n<0){var c=Math.round((Date.parse(D.days[0].date)-Date.parse(parts("Europe/Rome").d))/864e5),o=D.book.filter(function(b){return b.st==="open"});
-   return '<header class="plate c-hk"><div class="row"><div class="zh" lang="zh">香港 澳門 广州 深圳</div></div><h1>'+(c===1?"We leave tomorrow":c+" days to go")+'</h1><p>From 27 December this page opens on the current day.</p></header><div class="card"><button class="btn f" data-go="days">See the first day</button></div><h2>Still to book</h2>'+o.map(book).join("")}
+   return '<header class="plate c-hk"><div class="row"><div class="zh" lang="zh">香港 澳門 广州 深圳</div></div><p class="gl">Hong Kong, Macau, Guangzhou, Shenzhen</p><h1>'+(c===1?"We leave tomorrow":c+" days to go")+'</h1><p>From 27 December this page opens on the current day.</p></header><div class="card"><button class="btn f" data-go="days">See the first day</button></div><h2>Still to book</h2>'+o.map(book).join("")}
   if(n>=D.days.length)return '<header class="plate"><div class="zh" lang="zh">回家</div><h1>Welcome home</h1></header>';
   var t=parts(D.days[n].tz);return '<p class="fine" style="margin:0 0 8px">'+(D.days[n].tz==="Europe/Rome"?"Italy":"China")+" time "+t.hm+" · "+(D.days[n].tz==="Europe/Rome"?"China "+parts("Asia/Shanghai").hm:"Italy "+parts("Europe/Rome").hm)+"</p>"+dayView(n,true)},
  days:function(){return strip()+dayView(day,nowDay()===day)},
