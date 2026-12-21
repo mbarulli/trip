@@ -106,8 +106,9 @@ function showMap(id){var m=D.maps[id],e=document.createElement("div"),z=1;e.clas
    b.textContent=inb?"Me ✓":"Off map";$("#me",e).innerHTML=inb?'<circle cx="'+x+'" cy="'+y+'" r="34" fill="#1a73e8" opacity=".25"/><circle cx="'+x+'" cy="'+y+'" r="13" fill="#1a73e8" stroke="#fff" stroke-width="5"/>':""},function(er){b.textContent=er.code===1?"Not allowed":"No signal"},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})};
  push(e)}
 function kml(t,name){var f=new File([t||D.kml],name||"china-trip-pins.kml",{type:"application/vnd.google-earth.kml+xml"});
- if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}
- var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+ function save(){var a=document.createElement("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.style.display="none";document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},60000);
+  toast("Saved to Downloads as "+f.name+". Open it from the notification or the Downloads folder and choose Organic Maps.","OK",function(){var o=document.querySelector(".toast");if(o)o.remove()})}
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(er){if(!er||er.name!=="AbortError")save()});else save()}
 function toast(t,l,fn){var o=$(".toast");if(o)o.remove();var d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.innerHTML="<span></span>";$("span",d).textContent=t;if(l){var b=document.createElement("button");b.textContent=l;b.onclick=fn;d.appendChild(b)}document.body.appendChild(d);if(!l)setTimeout(function(){d.remove()},3500)}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var s=b.dataset;
  if("close"in s)history.back();else if(s.show)showPlace(s.show);else if(s.say)showSay(s.say);else if(s.map)showMap(s.map);
