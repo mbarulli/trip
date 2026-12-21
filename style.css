@@ -101,3 +101,4 @@ nav button[aria-current=page]{color:var(--t);border-top-color:var(--t)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
 .plate .gl{font:400 16px/1.3 system-ui,-apple-system,Roboto,sans-serif;color:#555;margin:-4px 0 8px}
+.pg{display:inline-flex}.pg .btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.pg .pin{border-left:0;border-top-left-radius:0;border-bottom-left-radius:0;padding:8px 11px}

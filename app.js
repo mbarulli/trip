@@ -28,7 +28,9 @@ function nowDay(){var c=parts("Asia/Shanghai").d,r=parts("Europe/Rome").d,L=D.da
   if(r<L[0].date)return -1;if(r===L[z].date)return z;for(var i=0;i<=z;i++)if(L[i].date===c)return i;return z+1}
 function curItem(d){var n=parts(d.tz).m,k=-1;d.items.forEach(function(i,x){if(i.m!=null&&i.m<=n)k=x});return k}
 /* ---------- pieces ---------- */
-function placeBtns(ids){return ids?'<div class="acts">'+ids.map(function(id){var p=D.places[id];return '<button class="btn" data-show="'+id+'"><span class="z" lang="zh">中</span>'+esc(p.en.split(" (")[0].split(",")[0])+'</button>'}).join("")+"</div>":""}
+var PIN='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function omUrl(p){return "om://map?v=1&ll="+p.ll.join(",")+"&n="+encodeURIComponent(p.en)}
+function placeBtns(ids){return ids?'<div class="acts">'+ids.map(function(id){var p=D.places[id],n=esc(p.en.split(" (")[0].split(",")[0]);return '<span class="pg"><button class="btn" data-show="'+id+'"><span class="z" lang="zh">中</span>'+n+'</button>'+(p.ll?'<a class="btn pin" href="'+omUrl(p)+'" aria-label="'+n+' in Organic Maps">'+PIN+'</a>':"")+'</span>'}).join("")+"</div>":""}
 function items(L,cur){return '<ol class="tl">'+L.map(function(i,x){return '<li class="'+(i.kind||"")+(cur!=null&&x<cur?" past":"")+(x===cur?" now":"")+'"'+(x===cur?' id="now"':"")+'><div class="t">'+i.t+(x===cur?'<span class="badge nowb">Now</span>':"")+'</div><h3>'+i.title+(i.veg?'<span class="badge veg">Veg</span>':"")+(i.todo?'<span class="badge">'+i.todo+"</span>":"")+"</h3><p>"+i.body+"</p>"+placeBtns(i.pl)+"</li>"}).join("")+"</ol>"}
 function mapFig(id,big){var m=D.maps[id];return '<'+(big?"div":"button")+' class="map" '+(big?"":'data-map="'+id+'" aria-label="Open map: '+esc(m.t)+'"')+'><img src="'+IMG[id]+'" width="1015" height="1083" alt="Map: '+esc(m.t)+'"><svg viewBox="0 0 1015 1083" aria-hidden="true">'+m.pins.map(function(p,i){var r=big?19:27;return '<circle cx="'+p[1]+'" cy="'+p[2]+'" r="'+r+'" fill="'+(D.places[p[0]].cat==="hotel"?"#b3132b":"#111")+'" stroke="#fff" stroke-width="4"/><text x="'+p[1]+'" y="'+(p[2]+(big?8:11))+'" text-anchor="middle" font-family="S,sans-serif" font-weight="700" font-size="'+(big?22:31)+'" fill="#fff">'+(i+1)+"</text>"}).join("")+'<g id="me"></g></svg></'+(big?"div":"button")+">"}
 function legend(id){return '<ul class="legend">'+D.maps[id].pins.map(function(p,i){var x=D.places[p[0]];return '<li><button data-show="'+p[0]+'"><i'+(x.cat==="hotel"?' style="background:#b3132b"':"")+">"+(i+1)+"</i><span>"+esc(x.en)+(x.approx?" <em>(approximate)</em>":"")+' <em lang="zh">'+x.zh+"</em></span></button></li>"}).join("")+"</ul>"}
@@ -38,7 +40,7 @@ function dayView(i,live){var d=D.days[i],cur=live?curItem(d):null,h=d.hotel&&D.p
   +(d.notes?'<div class="card">'+d.notes.map(function(n){return"<p>"+n+"</p>"}).join("").replace("<p>",'<p style="margin:0">')+"</div>":"")
   +(d.alt?"<h2>"+d.alt.title+"</h2>"+items(d.alt.items)+mapFig(d.alt.map)+legend(d.alt.map):"")
   +(d.maps?"<h2>Map</h2>"+d.maps.map(function(m){return mapFig(m)+legend(m)}).join('<div style="height:16px"></div>'):"")
-  +"<h2>Tonight</h2>"+(h&&d.night===h.en||h&&d.night!=="On the plane"?'<div class="card"><h3>'+h.en+"</h3>"+placeBtns([d.hotel])+"</div>":'<div class="card">'+d.night+"</div>")+"</div>"}
+  +(D.dkml[i]?'<div class="card"><h3>This day in Organic Maps</h3><p>'+D.dkml[i].n+' places as one bookmark list, numbered in order. Import it once; it works offline.</p><div class="acts"><button class="btn" data-dkml="'+i+'">Get the list for '+d.d+" "+d.mon+"</button></div></div>":"")+"<h2>Tonight</h2>"+(h&&d.night===h.en||h&&d.night!=="On the plane"?'<div class="card"><h3>'+h.en+"</h3>"+placeBtns([d.hotel])+"</div>":'<div class="card">'+d.night+"</div>")+"</div>"}
 /* ---------- tabs ---------- */
 var V={
  today:function(){var n=nowDay();
@@ -62,7 +64,7 @@ function book(b){return '<div class="card"><h3>'+b.title+(b.st==="ok"?'<span cla
 function sub(s){
  if(s==="sos")return "<h1>Emergency</h1>"+D.sos.nums.map(function(n){return "<h2>"+n[0]+'</h2><div class="acts" style="margin:0">'+n[1].map(function(x){return '<a class="btn f" style="background:#b3132b;border-color:#b3132b;font-size:19px" href="tel:'+x[1]+'">'+x[0]+" "+x[1]+"</a>"}).join("")+"</div>"}).join("")+"<h2>Insurance and consulates</h2>"+D.sos.cons.map(function(c){return '<div class="card"><h3>'+c[0]+"</h3><p>"+c[2]+'</p><div class="acts"><a class="btn" href="tel:'+c[1]+'">'+tel(c[1])+"</a></div></div>"}).join("");
  if(s==="food")return "<h1>Food</h1><p class='fine'>"+D.foodnote+"</p>"+D.food.map(function(g){return "<h2>"+g[0]+"</h2>"+g[1].map(function(f){return '<div class="card"><h3>'+f[1]+"</h3><p>"+f[2]+'</p><p class="fine">'+f[3]+"</p>"+(f[4]?"<p>"+f[4]+"</p>":"")+'<div class="acts"><button class="btn" data-show="'+f[0]+'"><span class="z" lang="zh">中</span>Address</button></div>'+"</div>"}).join("")}).join("");
- if(s==="maps")return '<h1>Maps</h1><div class="card"><h3>Our pins in Organic Maps</h3><p>Save the file, then open it with Organic Maps. All '+D.npins+' places appear as bookmarks and work offline.</p><div class="acts"><button class="btn f" data-kml>Get the pins file</button></div></div>'+Object.keys(D.maps).map(function(m){return "<h2>"+D.maps[m].t+"</h2>"+mapFig(m)}).join("");
+ if(s==="maps")return '<h1>Maps</h1><div class="card"><h3>Our pins in Organic Maps</h3><p>Save the file, then open it with Organic Maps. All '+D.npins+' places appear as bookmarks and work offline.</p><div class="acts"><button class="btn f" data-kml>All places</button></div><h3 style="margin-top:14px">One list per day</h3><p>Only the places of that day, numbered in order. In Organic Maps you can hide the lists you don’t need.</p><div class="acts">'+D.days.map(function(d,i){return D.dkml[i]?'<button class="btn" data-dkml="'+i+'">'+d.wd+" "+d.d+" "+d.mon+"</button>":""}).join("")+'</div></div>'+Object.keys(D.maps).map(function(m){return "<h2>"+D.maps[m].t+"</h2>"+mapFig(m)}).join("");
  if(s==="about")return '<h1>This app</h1><div class="card info"><dl><dt>Updated</dt><dd>'+D.updated+"</dd><dt>Version</dt><dd>"+D.v+'</dd></dl><p>Everything is saved on this phone and opens without internet. With a connection, the app looks for a newer version by itself each time it opens.</p><p>Test it: switch on airplane mode, close the app, open it from the home screen.</p><div class="acts"><button class="btn" data-upd>Check for updates</button><button class="btn" data-lock>Forget the passphrase</button></div></div><p class="fine">Maps © OpenStreetMap contributors (openstreetmap.org/copyright). Font: Barlow, SIL Open Font License.</p>';
  var i=D.info.find(function(x){return x.id===s});return "<h1>"+i.title+'</h1><div class="card info" style="margin-top:12px">'+i.html+"</div>"}
 /* ---------- render ---------- */
@@ -82,7 +84,7 @@ function pop(){var L=document.querySelectorAll(".show,.viewer"),e=L[L.length-1];
 addEventListener("popstate",pop);addEventListener("keydown",function(e){if(e.key==="Escape"&&$(".show,.viewer"))history.back()});
 function awake(){if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l},function(){})}
 function links(id){var p=D.places[id],o="",ios=/iPhone|iPad/.test(navigator.userAgent);
- if(p.ll)o+='<a class="btn" href="om://map?v=1&ll='+p.ll.join(",")+"&n="+encodeURIComponent(p.en)+'">Organic Maps</a>';
+ if(p.ll)o+='<a class="btn" href="'+omUrl(p)+'">Organic Maps</a>';
  if(p.city==="hk"||p.city==="mo")o+='<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.zh+" "+(p.city==="hk"?"香港":"澳門"))+'">Google Maps</a>';
  else o+='<a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword='+encodeURIComponent(p.zh)+"&city="+encodeURIComponent({gz:"广州",sz:"深圳",zh:"珠海"}[p.city])+'&callnative=1">Amap</a>'+(ios?'<a class="btn" href="https://maps.apple.com/?q='+encodeURIComponent(p.zh)+'">Apple Maps</a>':"");
  return o}
@@ -103,7 +105,7 @@ function showMap(id){var m=D.maps[id],e=document.createElement("div"),z=1;e.clas
   geo=navigator.geolocation.watchPosition(function(g){var n=m.g,s=256*Math.pow(2,n[0]),x=((g.coords.longitude+180)/360*s-n[1])*n[3]+507.5,y=((1-Math.asinh(Math.tan(g.coords.latitude*Math.PI/180))/Math.PI)/2*s-n[2])*n[3]+541.5,inb=x>0&&x<1015&&y>0&&y<1083;
    b.textContent=inb?"Me ✓":"Off map";$("#me",e).innerHTML=inb?'<circle cx="'+x+'" cy="'+y+'" r="34" fill="#1a73e8" opacity=".25"/><circle cx="'+x+'" cy="'+y+'" r="13" fill="#1a73e8" stroke="#fff" stroke-width="5"/>':""},function(er){b.textContent=er.code===1?"Not allowed":"No signal"},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})};
  push(e)}
-function kml(){var f=new File([D.kml],"china-trip-pins.kml",{type:"application/vnd.google-earth.kml+xml"});
+function kml(t,name){var f=new File([t||D.kml],name||"china-trip-pins.kml",{type:"application/vnd.google-earth.kml+xml"});
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}
  var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
 function toast(t,l,fn){var o=$(".toast");if(o)o.remove();var d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.innerHTML="<span></span>";$("span",d).textContent=t;if(l){var b=document.createElement("button");b.textContent=l;b.onclick=fn;d.appendChild(b)}document.body.appendChild(d);if(!l)setTimeout(function(){d.remove()},3500)}
@@ -111,7 +113,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if("close"in s)history.back();else if(s.show)showPlace(s.show);else if(s.say)showSay(s.say);else if(s.map)showMap(s.map);
  else if(s.tab){tab=s.tab;back=null;if(tab==="days"){var n=nowDay();if(n>=0&&n<D.days.length)day=n}render()}
  else if(s.day){day=+s.day;render()}else if(s.go){tab=s.go;day=0;render()}else if(s.seg){seg=s.seg;render()}
- else if("sub"in s){back=s.sub||null;render()}else if("kml"in s)kml();
+ else if("sub"in s){back=s.sub||null;render()}else if("kml"in s)kml();else if(s.dkml){var k=D.dkml[s.dkml];kml(k.kml,k.f)}
  else if("upd"in s){if(!navigator.onLine)toast("No connection. You have the saved version.");else check(true)}
  else if("lock"in s)delKey().then(function(){location.reload()})});
 /* ---------- updates ---------- */
